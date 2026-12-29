@@ -76,7 +76,7 @@ fi
             echo "module vermagic does not match $EXPECTED_KERNEL" >&2
             exit 1
         }
-        installed_kernel="$(rpm -q kernel --qf "%{VERSION}-%{RELEASE}\n" | sort -u)"
+        installed_kernel="$(rpm -q kernel --qf "%{VERSION}-%{RELEASE}.%{ARCH}\n" | sort -u)"
         [[ "$installed_kernel" == "$EXPECTED_KERNEL" ]] || {
             echo "image kernel $installed_kernel does not match $EXPECTED_KERNEL" >&2
             exit 1

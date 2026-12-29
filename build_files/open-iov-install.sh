@@ -32,7 +32,7 @@ die() {
 [[ "$OPEN_IOV_SIGNED" == "true" || "$OPEN_IOV_SIGNED" == "false" ]] ||
     die "OPEN_IOV_SIGNED must be true or false"
 
-installed_kernel="$(rpm -q kernel --qf '%{VERSION}-%{RELEASE}\n' | sort -u)"
+installed_kernel="$(rpm -q kernel --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort -u)"
 [[ "$installed_kernel" == "$KERNEL_RELEASE" ]] ||
     die "image kernel is '$installed_kernel', expected '$KERNEL_RELEASE'"
 

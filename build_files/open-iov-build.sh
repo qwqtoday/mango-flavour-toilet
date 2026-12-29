@@ -26,7 +26,7 @@ die() {
     die "OPEN_IOV_SRPM_SHA256 must be a lowercase SHA-256 digest"
 [[ "$OPEN_IOV_SRPM_URL" == https://* ]] || die "OPEN_IOV_SRPM_URL must use HTTPS"
 
-installed_kernel="$(rpm -q kernel --qf '%{VERSION}-%{RELEASE}\n' | sort -u)"
+installed_kernel="$(rpm -q kernel --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort -u)"
 [[ "$installed_kernel" == "$KERNEL_RELEASE" ]] ||
     die "built kernel is '$installed_kernel', expected '$KERNEL_RELEASE'"
 
