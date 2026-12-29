@@ -25,6 +25,44 @@ while IFS= read -r script; do
 done < <(find "$repo_root/build_files" "$repo_root/scripts" "$repo_root/tests" \
     -maxdepth 2 -type f \( -name '*.sh' -o -name 'mock-podman' \) -print | sort)
 
+printf '%s\n' '== default boot configuration =='
+python3 - "$repo_root" <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+root = Path(sys.argv[1])
+kargs_file = root / "system_files/usr/lib/bootc/kargs.d/10-open-iov.toml"
+kargs = " ".join(tomllib.loads(kargs_file.read_text())["kargs"])
+required = [
+    "module_blacklist=nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm,nouveau",
+    "systemd.unit=multi-user.target",
+]
+for item in required:
+    if item not in kargs:
+        raise SystemExit(f"missing kernel argument: {item}")
+
+options = (root / "system_files/usr/lib/modprobe.d/open-iov-options.conf").read_text()
+for item in (
+    "gsp_phys_gpu=1",
+    "gsp_phys_hazard_ack=1",
+    "gsp_phys_boot=1",
+    "gsp_phys_fw=@OPEN_IOV_GSP_FIRMWARE@",
+    "gsp_phys_verbatim_gl=2",
+):
+    if item not in options:
+        raise SystemExit(f"missing module option: {item}")
+
+service = (root / "system_files/usr/lib/systemd/system/open-iov.service").read_text()
+for item in (
+    "ExecStart=/usr/bin/modprobe vgsp",
+    "ConditionKernelCommandLine=!open-iov.disable",
+    "WantedBy=multi-user.target",
+):
+    if item not in service:
+        raise SystemExit(f"missing service configuration: {item}")
+PY
+
 printf '%s\n' '== resolver success =='
 set +e
 BASE_IMAGE=ghcr.io/ublue-os/bazzite-dx-nvidia:stable \

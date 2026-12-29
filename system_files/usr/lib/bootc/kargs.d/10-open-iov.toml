@@ -1,0 +1,3 @@
+# Open-IOV owns the physical GPU on the default boot. Keep NVIDIA/nouveau from
+# claiming it first and boot headless. See docs/open-iov.md for recovery.
+kargs = ["module_blacklist=nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm,nouveau", "systemd.unit=multi-user.target"]

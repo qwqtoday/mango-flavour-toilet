@@ -1,0 +1,15 @@
+[Unit]
+Description=Load the Open-IOV vgsp kernel module
+Documentation=file:/usr/share/doc/open-iov/README.md
+After=local-fs.target systemd-modules-load.service
+Before=libvirtd.service virtqemud.service display-manager.service
+ConditionKernelCommandLine=!open-iov.disable
+ConditionPathExists=!/etc/open-iov/disable
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/modprobe vgsp
+
+[Install]
+WantedBy=multi-user.target

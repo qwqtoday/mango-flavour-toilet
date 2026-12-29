@@ -83,8 +83,41 @@ fi
         }
         [[ -d "/usr/src/open-iov-$EXPECTED_VERSION" ]] || { echo "module source is not installed" >&2; exit 1; }
         [[ -s /usr/share/licenses/open-iov/LICENSE ]] || { echo "Open-IOV license is not installed" >&2; exit 1; }
-        grep -q "^blacklist vgsp$" /usr/lib/modprobe.d/open-iov.conf || {
+        grep -q "^blacklist vgsp$" /usr/lib/modprobe.d/open-iov-blacklist.conf || {
             echo "vgsp is not blacklisted from automatic loading" >&2
+            exit 1
+        }
+        [[ -x /usr/bin/modprobe ]] || { echo "modprobe is missing from the image" >&2; exit 1; }
+        [[ -s /usr/lib/systemd/system/open-iov.service ]] || { echo "Open-IOV boot service is not installed" >&2; exit 1; }
+        [[ -L /usr/lib/systemd/system/multi-user.target.wants/open-iov.service ]] || {
+            echo "Open-IOV boot service is not enabled" >&2
+            exit 1
+        }
+        [[ -s /usr/lib/bootc/kargs.d/10-open-iov.toml ]] || {
+            echo "Open-IOV default kernel arguments are not installed" >&2
+            exit 1
+        }
+        grep -q "module_blacklist=nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm,nouveau" \
+            /usr/lib/bootc/kargs.d/10-open-iov.toml || {
+            echo "NVIDIA is not blacklisted in the default kernel arguments" >&2
+            exit 1
+        }
+        grep -q "systemd.unit=multi-user.target" /usr/lib/bootc/kargs.d/10-open-iov.toml || {
+            echo "The default multi-user target is not configured" >&2
+            exit 1
+        }
+        options="/usr/lib/modprobe.d/open-iov-options.conf"
+        grep -q "^options vgsp " "${options}" || {
+            echo "Open-IOV module options are missing" >&2
+            exit 1
+        }
+        if grep -q "@OPEN_IOV_GSP_FIRMWARE@" "${options}"; then
+            echo "Open-IOV firmware path was not generated" >&2
+            exit 1
+        fi
+        firmware="$(sed -n "s/.*gsp_phys_fw=\([^ ]*\).*/\1/p" "${options}")"
+        [[ -n "${firmware}" && -s "/usr/lib/firmware/${firmware}" ]] || {
+            echo "Open-IOV GSP firmware is missing: ${firmware}" >&2
             exit 1
         }
         if [[ "$REQUIRE_SIGNATURE" == "true" ]]; then
