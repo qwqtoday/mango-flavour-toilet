@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Minimal podman stand-in for build_files/resolve-open-iov-build.sh tests.
+
+set -euo pipefail
+
+BASE_DIGEST="${MOCK_BASE_DIGEST:-1111111111111111111111111111111111111111111111111111111111111111}"
+AKMODS_DIGEST="${MOCK_AKMODS_DIGEST:-2222222222222222222222222222222222222222222222222222222222222222}"
+BASE_KERNEL="${MOCK_BASE_KERNEL:-7.3.9-ogc1.1.fc45.x86_64}"
+AKMODS_KERNEL="${MOCK_AKMODS_KERNEL:-$BASE_KERNEL}"
+
+case "${1:-}" in
+    pull)
+        exit 0
+        ;;
+    run)
+        [[ "${MOCK_MISSING_DEVEL:-0}" != "1" ]]
+        exit
+        ;;
+    image)
+        [[ "${2:-}" == "inspect" ]] || exit 2
+        format="$4"
+        ref="$5"
+
+        case "$ref" in
+            *akmods*)
+                repo="ghcr.io/ublue-os/akmods"
+                digest="$AKMODS_DIGEST"
+                kernel="$AKMODS_KERNEL"
+                ;;
+            *bazzite-dx-nvidia*)
+                repo="ghcr.io/ublue-os/bazzite-dx-nvidia"
+                digest="$BASE_DIGEST"
+                kernel="$BASE_KERNEL"
+                ;;
+            *)
+                echo "mock-podman: unknown image: $ref" >&2
+                exit 1
+                ;;
+        esac
+
+        if [[ "$format" == *"RepoDigests"* ]]; then
+            printf '%s@sha256:%s\n' "$repo" "$digest"
+        elif [[ "$format" == *"ostree.linux"* ]]; then
+            printf '%s\n' "$kernel"
+        else
+            echo "mock-podman: unsupported inspect format: $format" >&2
+            exit 1
+        fi
+        ;;
+    *)
+        echo "mock-podman: unsupported command: ${1:-<none>}" >&2
+        exit 2
+        ;;
+esac
