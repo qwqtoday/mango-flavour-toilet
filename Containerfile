@@ -22,11 +22,20 @@ FROM ${AKMODS_IMAGE} AS kernel-rpms
 FROM ${BASE_IMAGE} AS open-iov-toolchain
 ARG KERNEL_RELEASE
 
+# Bazzite normally ships the matching kernel-devel package. Fall back to the
+# pinned akmods cache if a future base does not.
 RUN --mount=type=bind,from=kernel-rpms,source=/kernel-rpms,target=/tmp/kernel-rpms \
+    set -eu; \
     dnf5 install -y --setopt=install_weak_deps=False \
-    gcc make perl elfutils-libelf-devel openssl curl bsdtar kmod \
-    "/tmp/kernel-rpms/kernel-devel-${KERNEL_RELEASE}.rpm" \
-    "/tmp/kernel-rpms/kernel-devel-matched-${KERNEL_RELEASE}.rpm"
+        gcc make perl elfutils-libelf-devel openssl curl bsdtar kmod; \
+    headers="/usr/src/kernels/${KERNEL_RELEASE}"; \
+    if [ ! -f "${headers}/Makefile" ] || [ ! -f "${headers}/Module.symvers" ]; then \
+        test -s "/tmp/kernel-rpms/kernel-devel-${KERNEL_RELEASE}.rpm"; \
+        test -s "/tmp/kernel-rpms/kernel-devel-matched-${KERNEL_RELEASE}.rpm"; \
+        dnf5 install -y --setopt=install_weak_deps=False \
+            "/tmp/kernel-rpms/kernel-devel-${KERNEL_RELEASE}.rpm" \
+            "/tmp/kernel-rpms/kernel-devel-matched-${KERNEL_RELEASE}.rpm"; \
+    fi
 
 # Build vgsp.ko against the exact kernel. This stage must not receive the
 # module-signing key: it executes the upstream build.

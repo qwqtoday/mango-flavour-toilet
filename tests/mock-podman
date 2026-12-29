@@ -12,10 +12,6 @@ case "${1:-}" in
     pull)
         exit 0
         ;;
-    run)
-        [[ "${MOCK_MISSING_DEVEL:-0}" != "1" ]]
-        exit
-        ;;
     image)
         [[ "${2:-}" == "inspect" ]] || exit 2
         format="$4"

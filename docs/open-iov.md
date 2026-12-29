@@ -35,10 +35,11 @@ so udev cannot claim a GPU with default parameters; an explicit
 
 ## Build and signing setup
 
-Open-IOV is compiled against the base image's exact kernel using the matching
-Universal Blue akmods image for headers. The base and akmods images are pinned
-to digests for each build, and a failed module build stops publication rather
-than publishing an image without the module.
+Open-IOV is compiled against the base image's exact kernel. The base image's
+matching headers are used when present; otherwise the build installs them
+from the matching Universal Blue akmods image. The base and akmods images are
+pinned to digests for each build, and a failed module build stops publication
+rather than publishing an image without the module.
 
 Secure Boot needs a kernel-module signing key separate from the image cosign
 key:

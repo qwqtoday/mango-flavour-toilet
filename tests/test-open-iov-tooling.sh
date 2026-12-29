@@ -64,8 +64,6 @@ expect_resolver_failure "does not match configured flavor" \
     MOCK_BASE_KERNEL=7.3.9-1.fc45.x86_64
 expect_resolver_failure "does not match base kernel" \
     MOCK_AKMODS_KERNEL=7.3.8-ogc1.1.fc45.x86_64
-expect_resolver_failure "does not contain kernel-devel packages" \
-    MOCK_MISSING_DEVEL=1
 expect_resolver_failure "supported only on x86_64" \
     OPEN_IOV_PLATFORM=linux/arm64
 

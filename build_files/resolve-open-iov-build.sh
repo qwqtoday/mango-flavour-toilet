@@ -72,13 +72,9 @@ AKMODS_KERNEL_RELEASE="$(image_label "$AKMODS_REF" "ostree.linux")"
 [[ "$AKMODS_KERNEL_RELEASE" == "$KERNEL_RELEASE" ]] ||
     die "akmods image kernel $AKMODS_KERNEL_RELEASE does not match base kernel $KERNEL_RELEASE"
 
-log "checking the matching kernel-devel packages"
-"$PODMAN" run --rm --network=none --platform "$PLATFORM" \
-    --entrypoint /bin/sh "$AKMODS_REF" -ec "
-        test -f '/kernel-rpms/kernel-devel-${KERNEL_RELEASE}.rpm'
-        test -f '/kernel-rpms/kernel-devel-matched-${KERNEL_RELEASE}.rpm'
-    " >&2 ||
-    die "akmods image does not contain kernel-devel packages for $KERNEL_RELEASE"
+# The akmods image is a data-only (FROM scratch) cache and has no shell, so
+# never try to run code inside it. The build stage verifies and consumes the
+# kernel-devel RPMs from the mounted /kernel-rpms directory.
 
 printf 'RESOLVED_BASE_IMAGE=%q\n' "$BASE_REF"
 printf 'RESOLVED_AKMODS_IMAGE=%q\n' "$AKMODS_REF"
